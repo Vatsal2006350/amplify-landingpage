@@ -7,17 +7,23 @@ import { HomeSalesVisual } from "./home-sales-visual";
 import { LandingLoopVisual } from "./landing-loop";
 import { ListingBenefits } from "./sections/sales-benefits";
 import { DemoFilm } from "./demo-film";
+import { RvLine, RvWord } from "./liquid/heading";
+import { MobileDock } from "./liquid/mobile-dock";
+import { ProductOverview } from "./liquid/overview";
 export function LandingHome() {
   return (
     <main className="landing-page">
       <LandingNav />
       <section className="hero-section hero-section-film">
         <div className="hero-copy">
-          <h1>
-            {"Turn your catalog"}
+          <h1 className="lq-hero-title">
+            <RvWord i={0}>{"Turn"}</RvWord> <RvWord i={1}>{"your"}</RvWord>{" "}
+            <RvWord i={2}>{"catalog"}</RvWord>
             <br />
-            {"into "}
-            <em>{"more sales."}</em>
+            <RvWord i={3}>{"into"}</RvWord>{" "}
+            <em>
+              <RvWord i={4}>{"more"}</RvWord> <RvWord i={5}>{"sales."}</RvWord>
+            </em>
           </h1>
           <p className="hero-description">
             {
@@ -39,6 +45,7 @@ export function LandingHome() {
           </div>
         </div>
         <DemoFilm />
+        <ProductOverview />
         <div id="how-it-works">
           <ProductJourney />
         </div>
@@ -48,9 +55,10 @@ export function LandingHome() {
       <section id="connections" className="connections-section">
         <div className="connections-copy">
           <h2>
-            {"Prepare once."}
-            <br />
-            <em>{"Sell across channels."}</em>
+            <RvLine>{"Prepare once."}</RvLine>
+            <RvLine>
+              <em>{"Sell across channels."}</em>
+            </RvLine>
           </h2>
           <p>
             {
@@ -96,11 +104,6 @@ export function LandingHome() {
             </span>
           </div>
         </div>
-        <p className="channel-note">
-          {
-            "Direct connections: Shopify, Amazon and Flipkart. Marketplace-file preparation includes Noon, Trendyol, Namshi, Centrepoint and 6thStreet. Ad publishing requires a supported, connected advertising account."
-          }
-        </p>
       </section>
       <section
         className="customer-proof"
@@ -108,14 +111,16 @@ export function LandingHome() {
       >
         <div className="customer-proof-heading">
           <h2>
-            {"How brands use "}
-            <em>{"Amplify."}</em>
+            <RvLine>
+              {"How brands use "}
+              <em>{"Amplify."}</em>
+            </RvLine>
           </h2>
           <p className="mission-copy">
             {"We help brands turn great products into growing businesses."}
           </p>
         </div>
-        <div className="customer-proof-grid">
+        <div className="customer-proof-grid" data-lq-carousel>
           <a
             className="customer-proof-card"
             href="https://www.geoomnii.com/"
@@ -196,9 +201,10 @@ export function LandingHome() {
       <section id="inventory" className="inventory-section is-live">
         <div className="inventory-heading">
           <h2>
-            {"Make ads for the products"}
-            <br />
-            <em>{"people already buy."}</em>
+            <RvLine>{"Make ads for the products"}</RvLine>
+            <RvLine>
+              <em>{"people already buy."}</em>
+            </RvLine>
           </h2>
           <p>
             {
@@ -214,9 +220,10 @@ export function LandingHome() {
         <div className="early-access-inner">
           <div>
             <h2>
-              {"See what’s holding"}
-              <br />
-              <em>{"your products back."}</em>
+              <RvLine>{"See what’s holding"}</RvLine>
+              <RvLine>
+                <em>{"your products back."}</em>
+              </RvLine>
             </h2>
             <p>
               {
@@ -237,6 +244,7 @@ export function LandingHome() {
         </div>
       </section>
       <LandingFooter />
+      <MobileDock />
     </main>
   );
 }

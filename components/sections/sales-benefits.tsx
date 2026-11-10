@@ -1,4 +1,5 @@
 import { CatalogFlowVisual } from "../catalog-flow-visual";
+import { RvLine } from "../liquid/heading";
 
 export function ListingBenefits() {
   return (
@@ -6,9 +7,10 @@ export function ListingBenefits() {
       <div className="catalog-listings-heading">
         <span>PRODUCT FILE → CHANNEL LISTING</span>
         <h2>
-          Separate products.
-          <br />
-          <em>One kit listing.</em>
+          <RvLine>Separate products.</RvLine>
+          <RvLine>
+            <em>One kit listing.</em>
+          </RvLine>
         </h2>
         <p>
           Five product rows become one bundle, ready for each channel.

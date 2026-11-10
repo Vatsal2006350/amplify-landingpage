@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GrowthPricing } from "../../components/growth-pricing";
 import { LandingFooter, LandingNav } from "../../components/landing-shell";
 import "../landing.css";
+import "../liquid.css";
 export const metadata: Metadata = {
   title: "Amplify pricing | Pay only when sales increase",
   description:

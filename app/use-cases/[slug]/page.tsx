@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { LandingFooter, LandingNav } from '../../../components/landing-shell'
 import { USE_CASES, getUseCase, type UseCase } from '../data'
 import '../../landing.css'
+import '../../liquid.css'
 
 type PageProps = { params: Promise<{ slug: string }> }
 

@@ -1,11 +1,14 @@
+import { RvLine } from "./liquid/heading";
+
 export function GrowthValueCalculator() {
   return (
     <section className="growth-value-section" aria-labelledby="growth-value-title">
       <div className="growth-value-heading">
         <h2 id="growth-value-title">
-          Better ads and listings.
-          <br />
-          <em>Less repeat work.</em>
+          <RvLine>Better ads and listings.</RvLine>
+          <RvLine>
+            <em>Less repeat work.</em>
+          </RvLine>
         </h2>
         <p>
           Create ads from your catalog, prepare channel listings, and use sales
