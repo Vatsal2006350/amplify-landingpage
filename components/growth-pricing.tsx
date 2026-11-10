@@ -65,9 +65,6 @@ export function GrowthPricing() {
             <strong data-count>{money(brandKeeps)}</strong>
           </div>
         </div>
-        <p className="growth-pricing-note">
-          Illustration: $6,000 more net sales and $2,000 more ad spend.
-        </p>
       </div>
     </section>
   );

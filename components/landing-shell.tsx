@@ -1,5 +1,6 @@
 import { UseCaseMenu } from "./landing-interactions";
 import { LiquidChrome } from "./liquid/chrome";
+import { MobileDock } from "./liquid/mobile-dock";
 
 export function LandingNav() {
   return (
@@ -28,6 +29,7 @@ export function LandingNav() {
           <span aria-hidden="true">{"↗"}</span>
         </a>
       </header>
+      <MobileDock />
     </>
   );
 }

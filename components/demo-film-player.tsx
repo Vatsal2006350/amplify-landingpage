@@ -11,33 +11,53 @@ export function DemoFilmPlayer() {
 
   useEffect(() => {
     const player = videoRef.current?.closest(".demo-film-player");
-    if (!player) return;
+    const video = videoRef.current;
+    if (!player || !video) return;
 
     let timeout: number | undefined;
     let nudgeSeen = window.sessionStorage.getItem(NUDGE_KEY) === "1";
+    // Wait for a real scroll before starting, so the visitor sees the film
+    // from its first frame rather than mid-way through.
+    let hasScrolled = window.scrollY > 40;
+    let started = false;
+    let ratio = 0;
+
+    const start = () => {
+      if (!hasScrolled || ratio < 0.6 || !video.paused) return;
+      if (!started) {
+        started = true;
+        video.currentTime = 0;
+      }
+      void video.play().catch(() => undefined);
+      if (!nudgeSeen) {
+        nudgeSeen = true;
+        window.sessionStorage.setItem(NUDGE_KEY, "1");
+        setShowNudge(true);
+        timeout = window.setTimeout(() => setShowNudge(false), 5500);
+      }
+    };
+
+    const onScroll = () => {
+      if (window.scrollY <= 8) return;
+      hasScrolled = true;
+      window.removeEventListener("scroll", onScroll);
+      start();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const video = videoRef.current;
-        if (!video) return;
-
-        if (entry.isIntersecting) {
-          if (video.paused) void video.play().catch(() => undefined);
-          if (!nudgeSeen) {
-            nudgeSeen = true;
-            window.sessionStorage.setItem(NUDGE_KEY, "1");
-            setShowNudge(true);
-            timeout = window.setTimeout(() => setShowNudge(false), 5500);
-          }
-        } else {
-          video.pause();
-        }
+        ratio = entry.intersectionRatio;
+        if (ratio >= 0.6) start();
+        else if (ratio < 0.25 && !video.paused) video.pause();
       },
-      { threshold: 0.35 },
+      { threshold: [0, 0.25, 0.6, 0.85] },
     );
 
     observer.observe(player);
     return () => {
       observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
       if (timeout !== undefined) window.clearTimeout(timeout);
     };
   }, []);

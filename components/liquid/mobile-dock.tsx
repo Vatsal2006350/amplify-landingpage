@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { USE_CASE_LINKS } from "./use-case-links";
 
-const items = [
+const sections = [
   { id: "images-ads", label: "Ads", name: "Images & ads" },
   { id: "listings", label: "Listings", name: "Listings" },
   { id: "inventory", label: "Sales", name: "Sales & inventory" },
@@ -10,34 +11,32 @@ const items = [
 ];
 
 /**
- * Phone-only section dock. A glass capsule that floats above the bottom edge
- * once the hero has scrolled away, with a pill that slides to the section in
- * view. It is hidden on wider screens, where the top navigation carries the
- * same links.
+ * Phone and small-tablet navigation: a floating Liquid Glass dock at the
+ * bottom edge, within thumb reach. Section links glide to their section (or
+ * open the home page at it), a pill slides to the section in view, and "Use
+ * cases" opens a glass sheet above the dock. Hidden on wider screens, where
+ * the top bar carries the same links.
  */
 export function MobileDock() {
   const ref = useRef<HTMLElement>(null);
   const [active, setActive] = useState(-1);
-  const [visible, setVisible] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [onPage, setOnPage] = useState<boolean[]>(() => sections.map(() => false));
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
 
   useEffect(() => {
-    const sections = items.map((item) => document.getElementById(item.id));
-    const footer = document.querySelector<HTMLElement>(".simple-footer");
+    const targets = sections.map((item) => document.getElementById(item.id));
+    setOnPage(targets.map(Boolean));
     let frame: number | null = null;
 
     const update = () => {
       frame = null;
-      const viewport = window.innerHeight;
-      const line = viewport * 0.5;
+      const line = window.innerHeight * 0.5;
       let current = -1;
-      sections.forEach((section, index) => {
+      targets.forEach((section, index) => {
         if (section && section.getBoundingClientRect().top <= line) current = index;
       });
-      const first = sections[0]?.getBoundingClientRect().top ?? Infinity;
-      const footerTop = footer?.getBoundingClientRect().top ?? Infinity;
       setActive(current);
-      setVisible(first < viewport * 0.9 && footerTop > viewport - 24);
     };
     const schedule = () => {
       if (frame === null) frame = requestAnimationFrame(update);
@@ -56,41 +55,71 @@ export function MobileDock() {
     const dock = ref.current;
     if (!dock) return;
     const measure = () => {
-      const link = dock.querySelectorAll<HTMLElement>("a")[active];
-      setPill(link ? { x: link.offsetLeft, w: link.offsetWidth } : null);
+      const target = open
+        ? dock.querySelector<HTMLElement>(".lq-dock-more")
+        : dock.querySelectorAll<HTMLElement>(".lq-dock-link")[active];
+      setPill(target ? { x: target.offsetLeft, w: target.offsetWidth } : null);
     };
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [active, visible]);
+  }, [active, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const scroll = () => setOpen(false);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    window.addEventListener("scroll", scroll, { passive: true, once: true });
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+      window.removeEventListener("scroll", scroll);
+    };
+  }, [open]);
 
   return (
-    <nav
-      ref={ref}
-      className={`lq-dock${visible ? " is-visible" : ""}`}
-      aria-label="Page sections"
-      inert={!visible}
-    >
+    <nav ref={ref} className={`lq-dock${open ? " is-open" : ""}`} aria-label="Page sections">
+      <div className="lq-dock-sheet" id="lq-dock-sheet" inert={!open}>
+        {USE_CASE_LINKS.map(({ label, href, description }) => (
+          <a key={href} href={href}>
+            <strong>{label}</strong>
+            <small>{description}</small>
+          </a>
+        ))}
+      </div>
       <span
         className="lq-dock-pill"
         aria-hidden="true"
-        style={
-          pill
-            ? { opacity: 1, width: pill.w, translate: `${pill.x}px 0` }
-            : { opacity: 0 }
-        }
+        style={pill ? { opacity: 1, width: pill.w, translate: `${pill.x}px 0` } : { opacity: 0 }}
       />
-      {items.map((item, index) => (
+      {sections.map((item, index) => (
         <a
           key={item.id}
-          href={`#${item.id}`}
+          className={`lq-dock-link${active === index && !open ? " is-active" : ""}`}
+          href={onPage[index] ? `#${item.id}` : `/#${item.id}`}
           aria-label={item.name}
           aria-current={active === index ? "true" : undefined}
-          className={active === index ? "is-active" : undefined}
         >
           {item.label}
         </a>
       ))}
+      <button
+        type="button"
+        className={`lq-dock-more${open ? " is-active" : ""}`}
+        aria-expanded={open}
+        aria-controls="lq-dock-sheet"
+        onClick={() => setOpen((value) => !value)}
+      >
+        {"Use cases"}
+        <span aria-hidden="true">▴</span>
+      </button>
     </nav>
   );
 }

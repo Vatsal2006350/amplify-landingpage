@@ -201,7 +201,6 @@ export const scenes = [
               <span>{"Campaign ideas"}</span>
               <small>{"EXAMPLE"}</small>
             </div>
-            <p>{"Illustrative click-through rates"}</p>
             <div className="sequence-option-grid">
               <div className="sequence-option sequence-option-a">
                 <div className="sequence-option-art">

@@ -8,7 +8,6 @@ import { LandingLoopVisual } from "./landing-loop";
 import { ListingBenefits } from "./sections/sales-benefits";
 import { DemoFilm } from "./demo-film";
 import { RvLine, RvWord } from "./liquid/heading";
-import { MobileDock } from "./liquid/mobile-dock";
 import { ProductOverview } from "./liquid/overview";
 export function LandingHome() {
   return (
@@ -244,7 +243,6 @@ export function LandingHome() {
         </div>
       </section>
       <LandingFooter />
-      <MobileDock />
     </main>
   );
 }

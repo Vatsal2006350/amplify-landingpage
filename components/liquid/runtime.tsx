@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { handleAnchorClicks, startSmoothScroll } from "./smooth-scroll";
 
 /**
  * Motion runtime for the landing pages.
@@ -44,15 +45,22 @@ const REVEALS: { selector: string; kind: RevealKind; scrub?: boolean }[] = [
   { selector: ".early-access-art-column", kind: "scale" },
   { selector: ".journey-mobile article", kind: "up" },
   { selector: ".journey.sequence", kind: "scale" },
-  { selector: ".case-hero-copy > *, .case-workflow, .case-detail-card, .case-step, .case-related-card, .case-metrics > *, .case-close > *", kind: "up" },
+  { selector: ".uc-section-heading .uc-eyebrow, .uc-related-heading .uc-eyebrow, .uc-related-heading .text-link", kind: "up" },
+  { selector: ".uc-metric", kind: "up" },
+  { selector: ".uc-feature-copy", kind: "up" },
+  { selector: ".uc-feature:not(.is-flipped) .uc-visual", kind: "right" },
+  { selector: ".uc-feature.is-flipped .uc-visual", kind: "left" },
+  { selector: ".uc-steps li", kind: "pop" },
+  { selector: ".uc-close-panel", kind: "scale" },
+  { selector: ".uc-related-card", kind: "up" },
 ];
 
 /** Surfaces that carry a pointer-tracked specular highlight. */
 const GLASS =
-  ".lq-ov-card, .ps-frame, .ps-steps li, .lq-nav-glass, .button-primary, .nav-cta, .creative-card, .customer-proof-card, .catalog-flow-source, .catalog-flow-listing, .connection-map, .connection-channels > span, .connection-hub, .growth-compare, .growth-pricing-example, .bulk-ads-visual, .journey-mobile article, .lq-dock, .use-case-panel-card, .demo-film-audio-button, .case-detail-card, .case-related-card, .case-workflow";
+  ".uc-window, .uc-metric, .uc-visual, .uc-related-card, .uc-close-panel, .lq-ov-card, .ps-frame, .ps-steps li, .lq-nav-glass, .button-primary, .nav-cta, .creative-card, .customer-proof-card, .catalog-flow-source, .catalog-flow-listing, .connection-map, .connection-channels > span, .connection-hub, .growth-compare, .growth-pricing-example, .bulk-ads-visual, .journey-mobile article, .lq-dock, .use-case-panel-card, .demo-film-audio-button, .case-detail-card, .case-related-card, .case-workflow";
 
 /** Cards that lean toward the pointer on desktop. */
-const TILT = ".lq-ov-card, .customer-proof-card";
+const TILT = ".lq-ov-card, .customer-proof-card, .uc-related-card";
 
 /** Buttons that follow the pointer by a few pixels on desktop. */
 const MAGNETIC = ".button-primary, .nav-cta";
@@ -77,6 +85,10 @@ export function LiquidRuntime() {
       fine.matches;
     root.classList.toggle("lq-refract", chromiumDesktop && !reduce.matches);
     cleanups.push(() => root.classList.remove("lq-refract"));
+
+    /* ------------------------------------------------ smooth scrolling */
+    cleanups.push(startSmoothScroll());
+    cleanups.push(handleAnchorClicks());
 
     /* ------------------------------------------------ nav scrolled state */
     let scrolled = false;
@@ -192,6 +204,8 @@ export function LiquidRuntime() {
             const target = Number(final.replace(/[^0-9.]/g, ""));
             if (!Number.isFinite(target) || target === 0) continue;
             const prefix = final.match(/^[^0-9]*/)?.[0] ?? "";
+            const suffix = final.match(/[^0-9.,]*$/)?.[0] ?? "";
+            const commas = final.includes(",");
             const start = performance.now();
             const duration = 1300;
             const tick = (now: number) => {
@@ -201,7 +215,10 @@ export function LiquidRuntime() {
                 t >= 1
                   ? final
                   : prefix +
-                    Math.round(target * eased).toLocaleString("en-US");
+                    (commas
+                      ? Math.round(target * eased).toLocaleString("en-US")
+                      : String(Math.round(target * eased))) +
+                    suffix;
               if (t < 1) {
                 const frame = requestAnimationFrame(tick);
                 countFrames.add(frame);

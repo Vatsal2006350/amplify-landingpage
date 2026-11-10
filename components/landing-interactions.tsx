@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { scenes } from "./landing-scenes";
+import { smoothScrollTo } from "./liquid/smooth-scroll";
+import { USE_CASE_LINKS } from "./liquid/use-case-links";
 const steps = [
   {
     label: "Start with your product",
@@ -38,39 +40,53 @@ export function ProductJourney() {
     );
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame: number | null = null;
-    const update = () => {
-      frame = null;
+    // `target` follows the real scroll position; `current` glides toward it.
+    // Uneven trackpad bursts move the target in jumps, but the scene only
+    // ever sees the smoothed value, so it never stutters or flickers.
+    let target = 0;
+    let current = 0;
+    let step = 0;
+    const last = steps.length - 1;
+
+    const reset = () => {
+      demo.style.removeProperty("--journey-progress");
+    };
+
+    const measure = () => {
       if (!pinned.matches || reducedMotion.matches) {
-        demo.querySelectorAll<HTMLElement>('[data-scene], [data-heading], [data-step]').forEach(element => {
-          element.style.removeProperty('--scene-weight');
-          element.style.removeProperty('--scene-offset');
-        });
-        demo.style.removeProperty('--journey-progress');
-        return;
+        reset();
+        return false;
       }
       const start =
         track.getBoundingClientRect().top +
         window.scrollY -
         parseFloat(getComputedStyle(demo).top);
       const distance = track.offsetHeight - demo.offsetHeight;
-      if (distance <= 0) return;
-      const progress = Math.max(
-        0,
-        Math.min(1, (window.scrollY - start) / distance),
-      );
-      const position = progress * (steps.length - 1);
-      demo.style.setProperty("--journey-progress", String(progress));
-      // Keep the active scene discrete. Hysteresis prevents trackpad jitter at
-      // a boundary while allowing a quick swipe to move directly to its target.
-      setActive((previous) => {
-        let next = previous;
-        while (position > next + 0.58 && next < steps.length - 1) next++;
-        while (position < next - 0.58 && next > 0) next--;
-        return next;
-      });
+      if (distance <= 0) return false;
+      target = Math.max(0, Math.min(1, (window.scrollY - start) / distance)) * last;
+      return true;
     };
+
+    const tick = () => {
+      frame = null;
+      const delta = target - current;
+      current = Math.abs(delta) < 0.0005 ? target : current + delta * 0.13;
+      demo.style.setProperty("--journey-progress", (current / last).toFixed(4));
+      // Hysteresis around each midpoint keeps a resting trackpad from
+      // toggling between two scenes.
+      let next = step;
+      while (current > next + 0.56 && next < last) next++;
+      while (current < next - 0.56 && next > 0) next--;
+      if (next !== step) {
+        step = next;
+        setActive(next);
+      }
+      if (current !== target) frame = requestAnimationFrame(tick);
+    };
+
     const schedule = () => {
-      if (frame === null) frame = requestAnimationFrame(update);
+      if (!measure()) return;
+      if (frame === null) frame = requestAnimationFrame(tick);
     };
     const observer = new ResizeObserver(schedule);
     observer.observe(track);
@@ -79,7 +95,12 @@ export function ProductJourney() {
     window.addEventListener("resize", schedule);
     pinned.addEventListener("change", schedule);
     reducedMotion.addEventListener("change", schedule);
-    schedule();
+    if (measure()) {
+      current = target;
+      step = Math.round(target);
+      setActive(step);
+      tick();
+    }
     return () => {
       if (frame !== null) cancelAnimationFrame(frame);
       observer.disconnect();
@@ -114,7 +135,7 @@ export function ProductJourney() {
         : index === 0
           ? 0
           : (distance * index) / (steps.length - 1);
-    window.scrollTo({ top: start + offset, behavior: "smooth" });
+    smoothScrollTo(start + offset);
   };
   return (
     <div className="journey-scroll-track" ref={ref}>
@@ -179,6 +200,7 @@ export function ProductJourney() {
                   <span
                     key={step.short}
                     data-heading={index}
+                    data-pos={index < active ? "before" : index > active ? "after" : "here"}
                     className={active === index ? "is-active" : ""}
                   >
                     {step.short.toUpperCase()}
@@ -201,6 +223,7 @@ export function ProductJourney() {
                 <div
                   key={index}
                   data-scene={index}
+                  data-pos={index < active ? "before" : index > active ? "after" : "here"}
                   className={`sequence-scene-layer ${active === index ? "is-active" : ""}`}
                   aria-hidden={active !== index}
                   inert={active !== index}
@@ -246,28 +269,7 @@ export function UseCaseMenu() {
       {open && (
         <div className="use-case-panel" id="landing-use-cases">
           <div className="use-case-panel-card">
-            {[
-              [
-                "Marketplace listings",
-                "/use-cases/listing-ops",
-                "Prepare product details for each channel",
-              ],
-              [
-                "Sales & inventory",
-                "/use-cases/inventory",
-                "See what sold and what needs restocking",
-              ],
-              [
-                "Ask Amplify",
-                "/use-cases/company-brain",
-                "Get answers from your business data",
-              ],
-              [
-                "Approvals",
-                "/use-cases/approvals",
-                "Review actions before they go live",
-              ],
-            ].map(([label, href, description]) => (
+            {USE_CASE_LINKS.map(({ label, href, description }) => (
               <a key={href} href={href} onClick={() => setOpen(false)}>
                 {label}
                 <small>{description}</small>
