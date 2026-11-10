@@ -6,11 +6,12 @@ import { CreativeExamples } from "./sections/creative-examples";
 import { HomeSalesVisual } from "./home-sales-visual";
 import { LandingLoopVisual } from "./landing-loop";
 import { ListingBenefits } from "./sections/sales-benefits";
+import { DemoFilm } from "./demo-film";
 export function LandingHome() {
   return (
     <main className="landing-page">
       <LandingNav />
-      <section className="hero-section">
+      <section className="hero-section hero-section-film">
         <div className="hero-copy">
           <h1>
             {"Turn your catalog"}
@@ -37,6 +38,7 @@ export function LandingHome() {
             </a>
           </div>
         </div>
+        <DemoFilm />
         <div id="how-it-works">
           <ProductJourney />
         </div>

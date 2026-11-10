@@ -4,7 +4,7 @@ export function LandingNav() {
   return (
     <header className="simple-nav">
       <a className="brand-mark" href="/" aria-label="Amplify home">
-        <img src="/logo.png" alt="" />
+        <img src="/icon.png" alt="" />
         <span>{"Amplify"}</span>
       </a>
       <nav aria-label="Main navigation">
@@ -28,7 +28,7 @@ export function LandingFooter() {
   return (
     <footer className="simple-footer">
       <a className="brand-mark" href="/" aria-label="Amplify home">
-        <img src="/logo.png" alt="" />
+        <img src="/icon.png" alt="" />
         <span>{"Amplify"}</span>
       </a>
       <p>{"Helping brands turn great products into growing businesses."}</p>
